@@ -1,0 +1,40 @@
+﻿@page "/"
+@using TechTest.Client.Models
+@using TechTest.Client.Services
+@inject ProductApiService ApiService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<RadzenText TextStyle="TextStyle.H3">Product List</RadzenText>
+
+@if (_products == null)
+{
+    <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <RadzenDataGrid Data="@_products" TItem="ProductResponse" AllowSorting="true" AllowPaging="true" PageSize="10">
+        <Columns>
+            <RadzenDataGridColumn TItem="ProductResponse" Property="Name" Title="Name" />
+            
+            <RadzenDataGridColumn TItem="ProductResponse" Property="Price" Title="Current Price">
+                <Template Context="product">
+                    @product.Price.ToString("C")
+                </Template>
+            </RadzenDataGridColumn>
+            
+            <RadzenDataGridColumn TItem="ProductResponse" Property="LastUpdated" Title="Last Updated">
+                <Template Context="product">
+                    @product.LastUpdated.ToString("g")
+                </Template>
+            </RadzenDataGridColumn>
+
+            <RadzenDataGridColumn TItem="ProductResponse" Title="Actions" Sortable="false" Filterable="false">
+                <Template Context="product">
+                    <RadzenButton Text="Manage Product" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small" 
+                                  Click="@(() => NavigateToDetails(product.Id))" />
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}

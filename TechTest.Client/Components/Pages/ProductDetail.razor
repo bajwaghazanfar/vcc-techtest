@@ -1,0 +1,61 @@
+﻿@page "/product/{Id:guid}"
+@using TechTest.Client.Models
+@using TechTest.Client.Services
+@inject ProductApiService ApiService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<RadzenButton Text="Back to Products" Icon="arrow_back" ButtonStyle="ButtonStyle.Light" 
+              Click="@(() => NavigationManager.NavigateTo("/"))" class="rz-mb-4" />
+
+@if (_productHistory == null)
+{
+    <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+}
+else
+{
+    <RadzenText TextStyle="TextStyle.H3">Manage: @_productHistory.Name</RadzenText>
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <RadzenAlert AlertStyle="@_alertStyle" ShowIcon="true" Variant="Variant.Flat" Shade="Shade.Lighter">
+            @_message
+        </RadzenAlert>
+    }
+
+    <div class="rz-p-4 rz-mb-4" style="border: 1px solid #ccc; border-radius: 8px;">
+        <RadzenRow Gap="2rem">
+            <RadzenColumn Size="12" SizeMD="6">
+                <RadzenText TextStyle="TextStyle.Subtitle1">Update Price</RadzenText>
+                <div class="rz-display-flex rz-align-items-center rz-gap-2">
+                    <RadzenNumeric @bind-Value="_newPrice" TValue="decimal" Format="c" Min="0.01m" />
+                    <RadzenButton Text="Update" ButtonStyle="ButtonStyle.Primary" Click="UpdatePriceAsync" />
+                </div>
+            </RadzenColumn>
+
+            <RadzenColumn Size="12" SizeMD="6">
+                <RadzenText TextStyle="TextStyle.Subtitle1">Apply Discount (%)</RadzenText>
+                <div class="rz-display-flex rz-align-items-center rz-gap-2">
+                    <RadzenNumeric @bind-Value="_discount" TValue="decimal" Min="0" Max="100" />
+                    <RadzenButton Text="Apply" ButtonStyle="ButtonStyle.Secondary" Click="ApplyDiscountAsync" />
+                </div>
+            </RadzenColumn>
+        </RadzenRow>
+    </div>
+
+    <RadzenText TextStyle="TextStyle.H5" class="rz-mt-4">Price History</RadzenText>
+    <RadzenDataGrid Data="@_productHistory.PriceHistory" TItem="PriceHistoryItemResponse" AllowSorting="true">
+        <Columns>
+            <RadzenDataGridColumn TItem="PriceHistoryItemResponse" Property="Date" Title="Date Changed">
+                <Template Context="history">
+                    @history.Date.ToString("g")
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="PriceHistoryItemResponse" Property="Price" Title="Historical Price">
+                <Template Context="history">
+                    @history.Price.ToString("C")
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
